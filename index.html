@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriVision - Onboarding Mockup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="iphone-frame">
+  <div class="notch"></div>
+  <div class="phone">
+
+    <!-- Splash Screen -->
+    <div class="screen active" id="splash">
+      <div class="splash-content">
+        <div class="splash-icon">🍽️</div>
+        <h1>NutriVision</h1>
+        <p>AI-Powered Food Detection</p>
+        <button class="btn-primary" onclick="showScreen('onboard1')">Get Started</button>
+      </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="screen" id="login">
+      <header class="screen-header">
+        <h2>Welcome Back</h2>
+        <p>Sign in to continue</p>
+      </header>
+      <form class="login-form" onsubmit="event.preventDefault(); showScreen('home');">
+        <input type="text" placeholder="Email" required />
+        <input type="password" placeholder="Password" required />
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+    </div>
+
+    <!-- Onboarding Screens -->
+    <div class="screen" id="onboard1">
+      <header class="screen-header">
+        <h2>Your Info</h2>
+        <p>Let's personalize your experience</p>
+      </header>
+      <div class="onboarding-form">
+        <input type="text" id="name" placeholder="Name" required />
+        <input type="number" id="age" placeholder="Age" required />
+        <input type="number" id="height" placeholder="Height (cm)" required />
+        <input type="number" id="weight" placeholder="Weight (kg)" required />
+        <select id="gender">
+          <option value="" disabled selected>Gender</option>
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+        <button class="btn-primary" onclick="showScreen('onboard2')">Next</button>
+      </div>
+    </div>
+
+    <div class="screen" id="onboard2">
+      <header class="screen-header">
+        <h2>Your Goals</h2>
+        <p>What would you like to achieve?</p>
+      </header>
+      <div class="goal-selection">
+        <div class="goal-option" onclick="selectGoal(this,'lose')">Lose Weight</div>
+        <div class="goal-option" onclick="selectGoal(this,'maintain')">Maintain Weight</div>
+        <div class="goal-option" onclick="selectGoal(this,'gain')">Gain Muscle</div>
+      </div>
+      <button class="btn-primary" onclick="showScreen('onboard3')">Next</button>
+    </div>
+
+    <div class="screen" id="onboard3">
+      <header class="screen-header">
+        <h2>Your Calorie Goal</h2>
+        <p>Based on your goal, here's your daily target</p>
+      </header>
+      <div class="calorie-display">
+        <p id="calorieGoal" class="calorie-value">—</p>
+      </div>
+      <button class="btn-primary" onclick="showScreen('login')">Continue</button>
+    </div>
+
+    <!-- Home Screen -->
+    <div class="screen" id="home">
+      <header class="screen-header">
+        <h2>Hi <span id="userName">User</span>!</h2>
+        <p>How can we help you today?</p>
+      </header>
+      <div class="card-container">
+        <div class="card" onclick="showScreen('snap')">
+          <div class="card-icon">📷</div>
+          <div class="card-title">Snap Food</div>
+          <div class="card-desc">Capture your meal</div>
+        </div>
+        <div class="card" onclick="showScreen('results')">
+          <div class="card-icon">📊</div>
+          <div class="card-title">Results</div>
+          <div class="card-desc">View calorie estimate</div>
+        </div>
+        <div class="card" onclick="showScreen('history')">
+          <div class="card-icon">🕒</div>
+          <div class="card-title">Meal History</div>
+          <div class="card-desc">See logged meals</div>
+        </div>
+        <div class="card" onclick="showScreen('profile')">
+          <div class="card-icon">👤</div>
+          <div class="card-title">Profile</div>
+          <div class="card-desc">Manage account</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Snap Food Screen -->
+    <div class="screen" id="snap">
+      <header class="screen-header">
+        <h2>Camera View</h2>
+        <p>Point your camera and capture your meal</p>
+      </header>
+      <div class="camera-container">
+        <img id="snapImage" class="food-photo" src="https://jernejkitchen.com/sites/default/files/styles/text_verticalbreakpoints_theme_jernejkitchenr_screen-md-max_1x/public/turkey-meatball-miso-ramen-soup-04-jernejkitchen_0.jpg" alt="Ramen Bowl" />
+        <input type="text" class="detection-input" readonly value="Detected: Ramen and Meatballs (Press Detect to analyze)">
+        <div class="camera-controls">
+          <button class="btn-primary" onclick="detectMeal()">Detect</button>
+          <button class="btn-secondary" onclick="showScreen('gallery')">Upload</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gallery Screen -->
+    <div class="screen" id="gallery">
+      <header class="screen-header">
+        <h2>Photo Gallery</h2>
+        <p>Select a meal photo</p>
+      </header>
+      <div class="gallery-grid">
+        <img class="gallery-img" onclick="selectGalleryImage(this)" src="https://images.unsplash.com/photo-1525755662778-989d0524087e">
+        <img class="gallery-img" onclick="selectGalleryImage(this)" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836">
+        <img class="gallery-img" onclick="selectGalleryImage(this)" src="https://images.unsplash.com/photo-1551218808-94e220e084d2">
+        <img class="gallery-img" onclick="selectGalleryImage(this)" src="https://images.unsplash.com/photo-1555992336-cbfca6f55a5f">
+      </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="screen" id="results">
+      <header class="screen-header">
+        <h2>Detection Results</h2>
+        <p>AI Confidence: 96.4%</p>
+      </header>
+      <img src="https://jernejkitchen.com/sites/default/files/styles/text_verticalbreakpoints_theme_jernejkitchenr_screen-md-max_1x/public/turkey-meatball-miso-ramen-soup-04-jernejkitchen_0.jpg" class="food-photo" id="resultImage" alt="Detected food">
+      <div class="results-controls">
+        <button class="btn-secondary" onclick="toggleUnits()">Toggle Calories / Weight</button>
+        <button class="btn-secondary" onclick="openManualStepper()">Add Ingredient Manually</button>
+      </div>
+      <ul id="foodList" class="food-list"></ul>
+      <div class="results-summary">
+        <p>Total: <span id="totalCalories">0</span> kcal</p>
+        <p>Remaining: <span id="remainingCalories">0</span> kcal</p>
+        <p>Macros: <span id="macros">—</span></p>
+      </div>
+    </div>
+
+    <!-- Meal History Screen -->
+    <div class="screen" id="history">
+      <header class="screen-header">
+        <h2>Meal History</h2>
+        <p>Previously scanned meals</p>
+      </header>
+      <p class="history-summary" id="dailyRemaining">Daily remaining: — kcal</p>
+      <button class="btn-secondary" onclick="toggleHistoryUnits()">Toggle Calories / Weight</button>
+      <div id="historyList" class="history-list"></div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div class="screen" id="profile">
+      <header class="screen-header">
+        <h2>Profile</h2>
+        <p>Manage your preferences</p>
+      </header>
+      <div class="profile-info">
+        <p><strong>Name:</strong> <span id="profileName">—</span></p>
+        <p><strong>Goal:</strong> <span id="profileGoal">—</span></p>
+        <p><strong>Daily Calorie Goal:</strong> <span id="profileCalories">—</span></p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn" onclick="showScreen('home')">🏠 Home</button>
+      <button class="nav-btn" onclick="showScreen('snap')">📷 Snap</button>
+      <button class="nav-btn" onclick="showScreen('results')">📊 Results</button>
+      <button class="nav-btn" onclick="showScreen('profile')">👤 Profile</button>
+    </nav>
+
+    <!-- Feedback Popup -->
+    <div class="feedback-popup" id="feedbackPopup">
+      <h3>Rate AI Accuracy</h3>
+      <div class="stars">
+        <span onclick="submitFeedback(1)">⭐</span>
+        <span onclick="submitFeedback(2)">⭐</span>
+        <span onclick="submitFeedback(3)">⭐</span>
+        <span onclick="submitFeedback(4)">⭐</span>
+        <span onclick="submitFeedback(5)">⭐</span>
+      </div>
+      <button class="btn-secondary" onclick="closeFeedback()">Close</button>
+    </div>
+
+    <!-- Manual Entry Stepper -->
+    <div class="stepper-overlay" id="manualStepper">
+      <div class="stepper-card" role="dialog" aria-modal="true" aria-labelledby="stepperTitle">
+        <div id="stepperTitle" class="stepper-header">Add Ingredient</div>
+        <div id="stepperStepText" class="stepper-step">Step 1 of 6</div>
+
+        <input id="stepperInput" class="stepper-input" placeholder="Name" />
+
+        <div id="stepperHelper" class="stepper-helper">Enter ingredient name</div>
+
+        <div class="stepper-dots">
+          <span class="stepper-dot" id="dot0"></span>
+          <span class="stepper-dot" id="dot1"></span>
+          <span class="stepper-dot" id="dot2"></span>
+          <span class="stepper-dot" id="dot3"></span>
+          <span class="stepper-dot" id="dot4"></span>
+          <span class="stepper-dot" id="dot5"></span>
+        </div>
+
+        <div class="stepper-controls">
+          <button id="stepperBack" class="btn-secondary" onclick="stepperPrev()">Back</button>
+          <button id="stepperNext" class="btn-primary" onclick="stepperNext()">Next</button>
+        </div>
+
+        <div class="stepper-cancel">
+          <button class="btn-secondary" onclick="closeManualStepper()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
