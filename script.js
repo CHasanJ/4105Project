@@ -127,9 +127,29 @@ function toggleHistoryUnits() {
 /* -------------------------
    Food Detection & Gallery
    ------------------------- */
-function detectMeal() {
-    addMealAndShowResults();
-    showFeedback();
+// Simulated ML backend call for PoC - sends image info to web service and receives detection results
+async function detectMeal() {
+    try {
+        const response = await fetch('/detect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageUrl: document.getElementById('snapImage').src })
+        });
+        
+        const data = await response.json();
+        
+        // Update mealItems with data from backend
+        mealItems = data.items;
+        
+        // Update detection input text to show detected ingredients
+        document.querySelector('.detection-input').value = "Detected: " + data.items.map(i => i.name).join(', ');
+        
+        addMealAndShowResults();
+        showFeedback();
+    } catch (err) {
+        console.error('Detection failed:', err);
+        alert('Detection failed. Please try again.');
+    }
 }
 
 function addMealAndShowResults() {
