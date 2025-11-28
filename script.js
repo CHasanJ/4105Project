@@ -19,8 +19,21 @@ function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
 
+    // Show bottom nav only after onboarding is complete (home, snap, results, profile, history, gallery)
+    const setupScreens = ['splash', 'onboard1', 'onboard2', 'onboard3'];
+    const bottomNav = document.querySelector('.bottom-nav');
+    if (setupScreens.includes(id)) {
+        bottomNav.classList.remove('visible');
+    } else {
+        bottomNav.classList.add('visible');
+    }
+
     if (id === 'onboard3') updateCalories();
     if (id === 'home') document.getElementById('userName').innerText = userData.name || 'User';
+    if (id === 'snap') {
+        // Reset detection input when showing snap screen
+        document.querySelector('.detection-input').value = "Press Detect to analyze";
+    }
     if (id === 'profile') {
         document.getElementById('profileName').innerText = userData.name || 'User';
         document.getElementById('profileGoal').innerText = userData.goal || 'N/A';
@@ -129,7 +142,13 @@ function toggleHistoryUnits() {
    ------------------------- */
 // Simulated ML backend call for PoC - sends image info to web service and receives detection results
 async function detectMeal() {
+    // Show loading overlay
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    
     try {
+        // Add a small delay to make the loading feel more realistic
+        await new Promise(resolve => setTimeout(resolve, 800));
+        
         const response = await fetch('/detect', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -144,15 +163,25 @@ async function detectMeal() {
         // Update detection input text to show detected ingredients
         document.querySelector('.detection-input').value = "Detected: " + data.items.map(i => i.name).join(', ');
         
+        // Hide loading overlay
+        document.getElementById('loadingOverlay').style.display = 'none';
+        
         addMealAndShowResults();
-        showFeedback();
     } catch (err) {
         console.error('Detection failed:', err);
+        // Hide loading overlay on error
+        document.getElementById('loadingOverlay').style.display = 'none';
         alert('Detection failed. Please try again.');
     }
 }
 
 function addMealAndShowResults() {
+    document.getElementById('resultImage').src = document.getElementById('snapImage').src;
+    showScreen('results');
+    renderMeal();
+}
+
+function addToHistory() {
     const meal = {
         time: new Date().toLocaleTimeString(),
         mealName: 'Detected Meal',
@@ -160,14 +189,12 @@ function addMealAndShowResults() {
     };
 
     mealHistory.push(meal);
-    document.getElementById('resultImage').src = document.getElementById('snapImage').src;
-    showScreen('results');
-    renderMeal();
+    alert('Meal added to history!');
 }
 
 function selectGalleryImage(img) {
     document.getElementById('snapImage').src = img.src;
-    document.querySelector('.detection-input').value = "Detected: New meal (Press Detect to analyze)";
+    document.querySelector('.detection-input').value = "Press Detect to analyze";
     showScreen('snap');
 }
 
@@ -184,7 +211,7 @@ function closeFeedback() {
 
 function submitFeedback(rating) {
     aiFeedback.push(rating);
-    alert('Thank you for your feedback! ⭐'.repeat(rating));
+    alert('Thank you for your feedback!');
     closeFeedback();
 }
 
